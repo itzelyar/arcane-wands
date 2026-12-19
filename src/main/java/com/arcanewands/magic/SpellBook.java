@@ -44,17 +44,21 @@ public final class SpellBook {
     }
 
     public static boolean knows(Player player, Spell spell) {
+        if (player.getAbilities().instabuild) {
+            return true; // creative mode: all spells unlocked
+        }
         return (knownBits(player) & (1 << spell.ordinal())) != 0;
     }
 
     public static int knownCount(Player player) {
+        if (player.getAbilities().instabuild) return Spell.values().length;
         return Integer.bitCount(knownBits(player));
     }
 
     /** Learns a spell. Returns false if the player already knew it. */
     public static boolean learn(Player player, Spell spell) {
         AttributeInstance a = player.getAttribute(known());
-        if (a == null || knows(player, spell)) return false;
+        if (a == null || (knownBits(player) & (1 << spell.ordinal())) != 0) return false;
         a.setBaseValue(knownBits(player) | (1 << spell.ordinal()));
         select(player, spell.ordinal());
         return true;

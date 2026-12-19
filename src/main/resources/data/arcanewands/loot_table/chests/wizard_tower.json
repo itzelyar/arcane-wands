@@ -212,6 +212,11 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "arcanewands:mana_potion",
+          "weight": 8
         }
       ]
     }

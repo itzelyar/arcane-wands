@@ -29,5 +29,7 @@
   "item.arcanewands.guardian_scroll": "Spell Scroll: Guardian Shield",
   "spell.arcanewands.lightning": "Lightning",
   "spell.arcanewands.lightning.desc": "Lightning strikes where you look",
-  "item.arcanewands.lightning_scroll": "Spell Scroll: Lightning"
+  "item.arcanewands.lightning_scroll": "Spell Scroll: Lightning",
+  "hud.arcanewands.need_scrolls": "You only know one spell! Read Spell Scrolls to learn more.",
+  "item.arcanewands.mana_potion": "Mana Potion"
 }

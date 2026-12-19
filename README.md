@@ -6,7 +6,7 @@ A Forge mod for **Minecraft 26.2** (Forge 65.1.10): one magic staff, seven spell
 - **Right-click** to cast the selected spell.
 - **Hold Ctrl and scroll the mouse wheel** to switch to the next spell you know. (Your hotbar doesn't move while you do it.)
 - The selected spell's name shows next to the mana bar, and pops up above the hotbar when you switch.
-- **Spell bar:** while you hold the staff, a small second hotbar runs down the left side of the screen with all 7 spells, and the mana bar sits right under it. The selected one has a glowing frame, spells you haven't learned are dark, and spells you can't afford right now are tinted red.
+- **Spell bar:** while you hold the staff, a small second hotbar runs down the left side of the screen with all 7 spells, and the mana bar sits right under it. It only shows spells you've learned, so it grows as you read scrolls. The selected one has a glowing frame, and spells you can't afford right now are tinted red.
 
 **Recipe** (crafting table):
 ```
@@ -16,10 +16,10 @@ Stick  .      .
 ```
 
 ## Mana
-You have **100 mana**: the blue bar on the left side of the screen, under the spell bar. It refills by 2 every second. **Mana Shards** give 40 mana back instantly (right-click). Creative mode has unlimited mana.
+You have **100 mana**: the blue bar on the left side of the screen, under the spell bar. It refills by 2 every second. **Mana Shards** give 40 mana back instantly (right-click). A **Mana Potion** fills your mana all the way to 100. Craft it from a glass bottle, 2 Mana Shards and glowstone dust (any order), or find one in a Wizard Tower. Creative mode has unlimited mana.
 
 ## Spells
-You start knowing **Fireball**. Every other spell has to be learned from a **Spell Scroll**: right-click to read it, and the spell is yours forever.
+You start knowing **Fireball** (in Creative mode you have every spell, for testing). Every other spell has to be learned from a **Spell Scroll**: right-click to read it, and the spell is yours forever.
 
 | Spell | What it does | Mana | Recharge |
 |---|---|---|---|

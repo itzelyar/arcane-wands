@@ -19,6 +19,9 @@ import net.minecraftforge.client.gui.overlay.ForgeLayeredDraw;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * The staff HUD, one column on the left side of the screen:
  *  - the vertical spell bar (while holding the staff)
@@ -34,6 +37,12 @@ public final class ManaHud {
 
     private static long flashUntil;
     private static int flashSpell;
+    private static long hintUntil;
+
+    /** Shown when you Ctrl+scroll but only know one spell. */
+    static void flashHint() {
+        hintUntil = System.currentTimeMillis() + 2500;
+    }
 
     private ManaHud() {}
 
@@ -45,6 +54,7 @@ public final class ManaHud {
 
     @SubscribeEvent
     public static void onAddLayers(AddGuiOverlayLayersEvent event) {
+        SpellScroller.register(); // backup: make sure Ctrl + scroll is hooked even if client setup didn't do it
         event.getLayeredDraw().add(ForgeLayeredDraw.PRE_SLEEP_STACK, ArcaneWands.id("mana_bar"), ManaHud::extract);
     }
 
@@ -69,19 +79,20 @@ public final class ManaHud {
             // Everything sits in one column on the left side, centred vertically:
             //   [spell bar, vertical]   (only while holding the staff)
             //   [mana bar, vertical] 72
-            int spellBarHeight = Math.round((SLOT * Spell.values().length + 4) * BAR_SCALE);
+            List<Spell> shown = knownSpells(player);
+            int spellBarHeight = holdingStaff ? Math.round((SLOT * shown.size() + 4) * BAR_SCALE) : 0;
             int columnWidth = Math.round((SLOT + 4) * BAR_SCALE);
             int totalHeight = spellBarHeight + 4 + MANA_HEIGHT;
             int left = 4;
             int top = (screenH - totalHeight) / 2;
             if (holdingStaff) {
-                drawSpellBar(gg, player, left, top, mana);
+                drawSpellBar(gg, player, shown, left, top, mana);
             }
 
             // mana bar: frame, dark inside, blue fill from the bottom up, centred under the spell bar
             int x0 = left + columnWidth / 2 - MANA_WIDTH / 2;
             int x1 = x0 + MANA_WIDTH;
-            int y0 = top + spellBarHeight + 4;
+            int y0 = top + (holdingStaff ? spellBarHeight + 4 : 0);
             int y1 = y0 + MANA_HEIGHT;
             gg.fill(x0 - 1, y0 - 1, x1 + 1, y1 + 1, 0xFF14143A);
             gg.fill(x0, y0, x1, y1, 0xB0000000);
@@ -93,6 +104,11 @@ public final class ManaHud {
             // mana number next to the bar
             String number = String.valueOf((int) mana);
             gg.text(mc.font, Component.literal(number), x1 + 3, y1 - 8, 0xFF8FC4FF, true);
+
+            if (holdingStaff && System.currentTimeMillis() < hintUntil) {
+                Component hint = Component.translatable("hud.arcanewands.need_scrolls");
+                gg.text(mc.font, hint, screenW / 2 - mc.font.width(hint) / 2, screenH - 72, 0xFFFFD27F, true);
+            }
 
             // when you switch spells, the new spell's name pops up above the hotbar for a moment
             if (holdingStaff && System.currentTimeMillis() < flashUntil) {
@@ -113,9 +129,18 @@ public final class ManaHud {
 
     /**
      * A second, smaller hotbar for spells: a vertical column on the left side of the screen.
-     * Selected spell = bright frame in the spell's color. Not learned yet = dark. Not enough mana = red tint.
+     * Only spells you have learned are shown. Selected = bright frame in the spell's color. Not enough mana = red tint.
      */
-    private static void drawSpellBar(GuiGraphicsExtractor gg, LocalPlayer player, int left, int top, double mana) {
+    /** The spells this player has learned, in order. Spells you don't know aren't shown at all. */
+    private static List<Spell> knownSpells(LocalPlayer player) {
+        List<Spell> list = new ArrayList<>();
+        for (Spell spell : Spell.values()) {
+            if (SpellBook.knows(player, spell)) list.add(spell);
+        }
+        return list;
+    }
+
+    private static void drawSpellBar(GuiGraphicsExtractor gg, LocalPlayer player, List<Spell> shown, int left, int top, double mana) {
         Spell[] spells = Spell.values();
         if (icons == null) {
             icons = new Identifier[spells.length];
@@ -124,7 +149,7 @@ public final class ManaHud {
             }
         }
         Spell selected = System.currentTimeMillis() < flashUntil ? Spell.byIndex(flashSpell) : SpellBook.getSelected(player);
-        int barHeight = SLOT * spells.length;
+        int barHeight = SLOT * shown.size();
 
         gg.pose().pushMatrix();
         gg.pose().translate(left + 2 * BAR_SCALE, top + 2 * BAR_SCALE);
@@ -133,8 +158,9 @@ public final class ManaHud {
             // dark blue panel
             gg.fill(-2, -2, SLOT + 2, barHeight + 2, 0xFF14143A);
             gg.fill(-1, -1, SLOT + 1, barHeight + 1, 0xA0000000);
-            for (Spell spell : spells) {
-                int y = spell.ordinal() * SLOT;
+            for (int i = 0; i < shown.size(); i++) {
+                Spell spell = shown.get(i);
+                int y = i * SLOT;
                 gg.fill(1, y + 1, SLOT - 1, y + SLOT - 1, 0x60303060);       // slot
                 if (spell == selected) {                                     // frame in the spell's color
                     int c = 0xFF000000 | spell.color();
@@ -144,9 +170,7 @@ public final class ManaHud {
                     gg.fill(SLOT - 1, y - 1, SLOT + 1, y + SLOT + 1, c);
                 }
                 gg.blit(RenderPipelines.GUI_TEXTURED, icons[spell.ordinal()], 2, y + 2, 0.0F, 0.0F, 16, 16, 16, 16);
-                if (!SpellBook.knows(player, spell)) {
-                    gg.fill(1, y + 1, SLOT - 1, y + SLOT - 1, 0xC0000000);   // locked: dark
-                } else if (mana < spell.manaCost() && !player.getAbilities().instabuild) {
+                if (mana < spell.manaCost() && !player.getAbilities().instabuild) {
                     gg.fill(1, y + 1, SLOT - 1, y + SLOT - 1, 0x70FF2020);   // not enough mana: red
                 }
             }
@@ -156,6 +180,6 @@ public final class ManaHud {
     }
 
     private static boolean isShard(Item item) {
-        return item == ArcaneWands.MANA_SHARD.get();
+        return item == ArcaneWands.MANA_SHARD.get() || item == ArcaneWands.MANA_POTION.get();
     }
 }

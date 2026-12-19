@@ -24,9 +24,20 @@ import java.util.function.Predicate;
 public final class SpellScroller {
     private SpellScroller() {}
 
+    private static boolean registered;
+
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
-        InputEvent.MouseScrollingEvent.BUS.addListener((Predicate<InputEvent.MouseScrollingEvent>) SpellScroller::onScroll);
+        register();
+    }
+
+    /** Hooks the mouse wheel. Called from more than one startup event; only the first call does anything. */
+    static synchronized void register() {
+        if (!registered) {
+            registered = true;
+            InputEvent.MouseScrollingEvent.BUS.addListener((Predicate<InputEvent.MouseScrollingEvent>) SpellScroller::onScroll);
+            ArcaneWands.LOGGER.info("Arcane Wands: Ctrl + mouse wheel spell switching is active");
+        }
     }
 
     /** Returns true to cancel the normal scroll (hotbar change). */
@@ -46,6 +57,8 @@ public final class SpellScroller {
             Network.sendToServer(new SelectSpellPacket(next));
             player.playSound(SoundEvents.BOOK_PAGE_TURN, 0.6F, 1.4F);
             ManaHud.flashSpellName(next);
+        } else {
+            ManaHud.flashHint(); // only one spell known: tell the player how to get more
         }
         return true;
     }

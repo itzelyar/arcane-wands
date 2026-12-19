@@ -53,7 +53,10 @@ public final class ArcaneWands {
     public static final RegistryObject<Item> ARCANE_STAFF = ITEMS.register("arcane_staff",
             () -> new ArcaneStaffItem(new Item.Properties().setId(ITEMS.key("arcane_staff")).stacksTo(1).rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> MANA_SHARD = ITEMS.register("mana_shard",
-            () -> new ManaShardItem(new Item.Properties().setId(ITEMS.key("mana_shard")).stacksTo(16).rarity(Rarity.UNCOMMON)));
+            () -> new ManaShardItem(new Item.Properties().setId(ITEMS.key("mana_shard")).stacksTo(16).rarity(Rarity.UNCOMMON), 40));
+    /** Mana Potion: fills your mana all the way back to 100. */
+    public static final RegistryObject<Item> MANA_POTION = ITEMS.register("mana_potion",
+            () -> new ManaShardItem(new Item.Properties().setId(ITEMS.key("mana_potion")).stacksTo(16).rarity(Rarity.RARE), Mana.MAX));
 
     /** A Spell Scroll for every spell except Fireball (which everyone knows from the start). */
     public static final List<RegistryObject<Item>> SCROLLS = new ArrayList<>();
@@ -100,6 +103,7 @@ public final class ArcaneWands {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(ARCANE_STAFF);
             event.accept(MANA_SHARD);
+            event.accept(MANA_POTION);
             for (RegistryObject<Item> scroll : SCROLLS) {
                 event.accept(scroll);
             }

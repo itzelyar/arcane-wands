@@ -12,12 +12,16 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** Mana Shard: crush it (right-click) to instantly get 40 mana back. */
+/**
+ * Mana Shard (+40 mana) and Mana Potion (mana back to full).
+ * Right-click to use it instantly.
+ */
 public class ManaShardItem extends Item {
-    private static final int MANA = 40;
+    private final double mana;
 
-    public ManaShardItem(Item.Properties properties) {
+    public ManaShardItem(Item.Properties properties, double mana) {
         super(properties);
+        this.mana = mana;
     }
 
     @Override
@@ -27,7 +31,7 @@ public class ManaShardItem extends Item {
         }
         ItemStack stack = player.getItemInHand(hand);
         if (level instanceof ServerLevel server) {
-            Mana.add(player, MANA);
+            Mana.add(player, mana); // never goes above the maximum
             stack.consume(1, player);
             server.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 1.0F, 1.4F);
