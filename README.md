@@ -32,7 +32,7 @@ You start knowing **Fireball** (in Creative mode you have every spell, for testi
 | Lightning | Lightning strikes where you look (up to 40 blocks) | 35 | 2 s |
 
 ## Where to find Spell Scrolls
-- **Wizard Towers:** tall stone towers with a purple roof in forests, taigas, plains, meadows and savannas. Climb the ladder to the wizard's study. The chest has **1–2 scrolls**, Mana Shards and more.
+- **Wizard Towers:** stone towers with a purple room and an amethyst roof (designed by itzelyar), in forests, taigas, plains, meadows and savannas. Climb the stairs around the amethyst pillar to the room at the top. The chest has **1–2 scrolls**, Mana Shards and more.
 - **Evokers:** 25% chance to drop a Lightning, Blink or Guardian Shield scroll.
 - **Witches:** 8% chance to drop a Healing or Frost Blast scroll, or a Mana Shard.
 
