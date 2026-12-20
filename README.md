@@ -1,42 +1,51 @@
-# Arcane Wands
+# Black Knight
 
-A Forge mod for **Minecraft 26.2** (Forge 65.1.10): one magic staff, seven spells and a mana bar.
+A Forge mod for **Minecraft 26.2** (Forge 65.1.10): a boss fight on top of a giant tower.
 
-## The Arcane Staff
-- **Right-click** to cast the selected spell.
-- **Hold Ctrl and scroll the mouse wheel** to switch to the next spell you know. (Your hotbar doesn't move while you do it.)
-- The selected spell's name shows next to the mana bar, and pops up above the hotbar when you switch.
-- **Spell bar:** while you hold the staff, a small second hotbar runs down the left side of the screen with all 7 spells, and the mana bar sits right under it. It only shows spells you've learned, so it grows as you read scrolls. The selected one has a glowing frame, and spells you can't afford right now are tinted red.
+## The tower
+- 54, 62 or 70 blocks tall. A spiral staircase winds up inside to a wide battlemented platform.
+- Only generates in **plains**.
+- There are only **24 towers in the whole world**, all within about 2,200 blocks of 0,0 (inside a 5000 x 5000 area around spawn). They sit on two rings around the world center, the same way strongholds are placed. A ring spot with no plains nearby gets no tower, so some worlds have a few less than 24.
+- Find one: `/locate structure blackknight:knight_tower`
 
-**Recipe** (crafting table):
-```
- .  Amethyst  Gold
- .  Stick     Amethyst
-Stick  .      .
-```
+## The Black Knight
+A huge armored knight (about 4 blocks tall with his plume) with his own detailed model: a great helm with a cross-shaped visor and glowing eyes, a purple plume, layered pauldrons, a gold-trimmed breastplate, a purple tabard with a silver cross, a cape, chainmail, and a giant rune-etched axe.
+He's animated: he sleeps with his head bowed and his axe planted, raises the axe before a slam, charges, spins, stabs the floor, and bends over with the blade stuck in the ground when you can hit him.
 
-## Mana
-You have **100 mana**: the blue bar on the left side of the screen, under the spell bar. It refills by 2 every second. **Mana Shards** give 40 mana back instantly (right-click). A **Mana Potion** fills your mana all the way to 100. Craft it from a glass bottle, 2 Mana Shards and glowstone dust (any order), or find one in a Wizard Tower. Creative mode has unlimited mana.
+## The fight
+- The Black Knight stands **asleep** on top of the tower. No boss bar.
+- Hit him **1 to 5 times** (random) and he **wakes up**: the boss bar appears and he attacks.
+- **Your attacks do nothing to him**: his armor just clanks. You can only hurt him while he's **bent over with his axe in the ground**. Three of his attacks give you that chance:
 
-## Spells
-You start knowing **Fireball** (in Creative mode you have every spell, for testing). Every other spell has to be learned from a **Spell Scroll**: right-click to read it, and the spell is yours forever.
-
-| Spell | What it does | Mana | Recharge |
+| Attack | When | How to dodge | Your chance to hit |
 |---|---|---|---|
-| Fireball | Shoots a fireball | 15 | 0.5 s |
-| Frost Blast | Damages, slows and freezes mobs in front of you | 20 | 1 s |
-| Wind Dash | Launches you forward, then Slow Falling | 15 | 1 s |
-| Healing | Heals 3 hearts + Regeneration | 30 | 3 s |
-| Blink | Teleports you up to 16 blocks where you look | 20 | 1 s |
-| Guardian Shield | Resistance II (10 s) + 2 extra golden hearts | 40 | 10 s |
-| Lightning | Lightning strikes where you look (up to 40 blocks) | 35 | 2 s |
+| **Axe Slam** | you're close | He raises his axe and **red marks** appear where you stand. Move away! | Axe stuck in the ground for **4 s** |
+| **Shadow Charge** | you're far away | He scrapes the ground, then charges in a straight line. **Sidestep!** | If he runs into a wall (like the battlements), he's **stunned for 3 s** |
+| **Whirlwind** | you're close | Red marks circle him, then he **spins with his axe out**. **Back off!** | He's **dizzy for 2 s** afterwards |
+| **Summon** | any distance | He raises his axe and calls **Shadow Servants**: **5**, then **10** once he's lost half his health, **20** once he's lost three quarters. | none, deal with the servants |
+| **Grab** | you're close | He reaches out and **picks you up**, holding you in the air. **Hit him 5 to 15 times** (random) to break free. Too slow (5 s) and he slams you into the ground. | Breaking free **staggers him for 2.5 s** |
+| **Ground Rupture** | any distance | He drives his axe into the floor and a **soul-fire shockwave** races along the ground toward you. **Step sideways!** In phase 2 he sends **three** in a fan. | none, just survive |
 
-## Where to find Spell Scrolls
-- **Wizard Towers:** stone towers with a purple room and an amethyst roof (designed by itzelyar), in forests, taigas, plains, meadows and savannas. Climb the stairs around the amethyst pillar to the room at the top. The chest has **1–2 scrolls**, Mana Shards and more.
-- **Evokers:** 25% chance to drop a Lightning, Blink or Guardian Shield scroll.
-- **Witches:** 8% chance to drop a Healing or Frost Blast scroll, or a Mana Shard.
+- He has **50 hearts**. His armor is full netherite with **Protection IV**, so even when you can hit him, he takes reduced damage.
+- Below half health he gets **faster** and attacks **more often**.
+- He doesn't drop any armor. His armor is part of him.
+- His hits do **not** give you the Wither effect.
 
-Tip: `/locate structure arcanewands:wizard_tower`
+## Shadow Servants
+Black shadows, 1.5 blocks tall, with a hood, glowing purple eyes, a ragged cape and a black sword. They walk and attack with their sword.
+- **Shadow Stab:** a servant **teleports right behind you** and stabs you (diamond-sword damage). You're **pinned for 3 seconds**: you can't move.
+- While you're pinned, the other servants can still attack you, and **the Black Knight's hits do 1.5x damage**.
+- All of one Black Knight's servants share **one stab cooldown: 15 seconds**. So you're never stabbed twice in a row.
+- They can drop their sword: the **Shadow Sword** (same damage as a diamond sword, 20% drop chance).
+- They vanish when the Black Knight is gone.
+
+## Reward: the Black Knight's Axe
+- **20 attack damage**: twice a netherite axe (10)
+- **4062 durability**: twice netherite
+- **Mines only as fast as an iron axe**
+- Fireproof, repaired with netherite ingots
+
+Testing: `/summon blackknight:black_knight`
 
 ## Getting the .jar
-Upload all files (including the hidden `.github` folder) to a GitHub repository. The **Actions** tab builds the mod. Download **arcanewands-jar** from a green run.
+Upload all files (including the hidden `.github` folder) to a GitHub repository. The **Actions** tab builds the mod. Download **blackknight-jar** from a green run.
