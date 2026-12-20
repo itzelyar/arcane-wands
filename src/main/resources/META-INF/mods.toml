@@ -3,21 +3,21 @@ loaderVersion="[65,)"
 license="MIT"
 
 [[mods]]
-modId="blackknight"
+modId="arcanewands"
 version="1.0.0"
-displayName="Black Knight"
+displayName="Arcane Wands"
 authors="itzelyar"
-description='''A boss on top of a giant tower. Only 24 towers exist, all in plains near spawn.
-Dodge his axe slam so it gets stuck in the ground, then strike. Drops the Black Knight's Axe.'''
+description='''One Arcane Staff, seven spells and a mana bar. Hold Ctrl and scroll to switch spells.
+Learn new spells from Spell Scrolls found in Wizard Towers and dropped by witches and evokers.'''
 
-[[dependencies.blackknight]]
+[[dependencies.arcanewands]]
     modId="forge"
     mandatory=true
     versionRange="[65,)"
     ordering="NONE"
     side="BOTH"
 
-[[dependencies.blackknight]]
+[[dependencies.arcanewands]]
     modId="minecraft"
     mandatory=true
     versionRange="[26.2,26.3)"
