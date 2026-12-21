@@ -3,18 +3,23 @@ package com.arcanewands.magic;
 import com.arcanewands.ArcaneWands;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import com.arcanewands.item.ArcaneStaffItem;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 
 import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Which spells a player knows and which one is selected.
- * Both live in attributes (like mana), so Minecraft saves them with the player
- * and sends them to the client for the HUD automatically.
- *   arcanewands:known_spells   - a bit for each spell you have learned
- *   arcanewands:selected_spell - the index of the spell the staff casts
+ * Which spells a staff has and which one is selected.
+ * Spells live ON THE STAFF (in its item data), not on the player:
+ * put a Spell Scroll on an Arcane Staff in an anvil to add the spell.
+ *   "Spells"   - a bit for each spell on the staff (a new staff has only Fireball)
+ *   "Selected" - the index of the spell the staff casts
+ * The Player-based methods look at the staff the player is holding.
  */
 public final class SpellBook {
     private static Holder<Attribute> knownHolder;
@@ -25,61 +30,83 @@ public final class SpellBook {
 
     private SpellBook() {}
 
-    private static Holder<Attribute> known() {
+    // The old attributes are still registered so old worlds load fine, but they aren't used anymore.
+    public static Holder<Attribute> knownHolder() {
         if (knownHolder == null) knownHolder = ArcaneWands.KNOWN_SPELLS.getHolder().orElseThrow();
         return knownHolder;
     }
 
-    private static Holder<Attribute> selected() {
+    public static Holder<Attribute> selectedHolder() {
         if (selectedHolder == null) selectedHolder = ArcaneWands.SELECTED_SPELL.getHolder().orElseThrow();
         return selectedHolder;
     }
 
-    public static Holder<Attribute> knownHolder() { return known(); }
-    public static Holder<Attribute> selectedHolder() { return selected(); }
+    // ------------------------------------------------------------------ the staff's data
 
-    private static int knownBits(Player player) {
-        AttributeInstance a = player.getAttribute(known());
-        return a == null ? 1 : (int) a.getBaseValue();
+    /** The staff in the player's main hand, or else the off hand, or EMPTY. */
+    public static ItemStack staff(Player player) {
+        if (player.getMainHandItem().getItem() instanceof ArcaneStaffItem) return player.getMainHandItem();
+        if (player.getOffhandItem().getItem() instanceof ArcaneStaffItem) return player.getOffhandItem();
+        return ItemStack.EMPTY;
     }
+
+    private static CompoundTag data(ItemStack staff) {
+        return staff.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+    }
+
+    public static int spellBits(ItemStack staff) {
+        return data(staff).getIntOr("Spells", 1) | 1; // Fireball is always there
+    }
+
+    public static boolean has(ItemStack staff, Spell spell) {
+        return (spellBits(staff) & (1 << spell.ordinal())) != 0;
+    }
+
+    /** Adds a spell to the staff (used by the anvil). */
+    public static void addSpell(ItemStack staff, Spell spell) {
+        int bits = spellBits(staff) | (1 << spell.ordinal());
+        CustomData.update(DataComponents.CUSTOM_DATA, staff, tag -> {
+            tag.putInt("Spells", bits);
+            tag.putInt("Selected", spell.ordinal()); // the new spell is selected right away
+        });
+    }
+
+    private static int selectedIndex(ItemStack staff) {
+        return data(staff).getIntOr("Selected", 0);
+    }
+
+    // ------------------------------------------------------------------ player helpers (the held staff)
 
     public static boolean knows(Player player, Spell spell) {
         if (player.getAbilities().instabuild) {
             return true; // creative mode: all spells unlocked
         }
-        return (knownBits(player) & (1 << spell.ordinal())) != 0;
+        ItemStack staff = staff(player);
+        return staff.isEmpty() ? spell == Spell.FIREBALL : has(staff, spell);
     }
 
     public static int knownCount(Player player) {
         if (player.getAbilities().instabuild) return Spell.values().length;
-        return Integer.bitCount(knownBits(player));
-    }
-
-    /** Learns a spell. Returns false if the player already knew it. */
-    public static boolean learn(Player player, Spell spell) {
-        AttributeInstance a = player.getAttribute(known());
-        if (a == null || (knownBits(player) & (1 << spell.ordinal())) != 0) return false;
-        a.setBaseValue(knownBits(player) | (1 << spell.ordinal()));
-        select(player, spell.ordinal());
-        return true;
+        ItemStack staff = staff(player);
+        return staff.isEmpty() ? 1 : Integer.bitCount(spellBits(staff));
     }
 
     public static Spell getSelected(Player player) {
-        AttributeInstance a = player.getAttribute(selected());
-        Spell spell = Spell.byIndex(a == null ? 0 : (int) a.getBaseValue());
+        ItemStack staff = staff(player);
+        Spell spell = Spell.byIndex(staff.isEmpty() ? 0 : selectedIndex(staff));
         return knows(player, spell) ? spell : Spell.FIREBALL;
     }
 
-    /** Selects a spell, but only if the player knows it. */
+    /** Selects a spell on the held staff, but only if the staff has it. */
     public static void select(Player player, int index) {
         Spell spell = Spell.byIndex(index);
-        AttributeInstance a = player.getAttribute(selected());
-        if (a != null && knows(player, spell)) {
-            a.setBaseValue(spell.ordinal());
+        ItemStack staff = staff(player);
+        if (!staff.isEmpty() && knows(player, spell)) {
+            CustomData.update(DataComponents.CUSTOM_DATA, staff, tag -> tag.putInt("Selected", spell.ordinal()));
         }
     }
 
-    /** The next (direction +1) or previous (-1) spell this player knows, after the current one. */
+    /** The next (direction +1) or previous (-1) spell on the held staff, after the current one. */
     public static int nextKnown(Player player, int direction) {
         int count = Spell.values().length;
         int current = getSelected(player).ordinal();

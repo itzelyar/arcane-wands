@@ -16,6 +16,7 @@ import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.TickEvent;
@@ -51,7 +52,7 @@ public final class ArcaneWands {
 
     // ---- Items ----
     public static final RegistryObject<Item> ARCANE_STAFF = ITEMS.register("arcane_staff",
-            () -> new ArcaneStaffItem(new Item.Properties().setId(ITEMS.key("arcane_staff")).stacksTo(1).rarity(Rarity.EPIC)));
+            () -> new ArcaneStaffItem(new Item.Properties().setId(ITEMS.key("arcane_staff")).durability(300).repairable(Items.AMETHYST_SHARD).rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> MANA_SHARD = ITEMS.register("mana_shard",
             () -> new ManaShardItem(new Item.Properties().setId(ITEMS.key("mana_shard")).stacksTo(16).rarity(Rarity.UNCOMMON), 40));
     /** Mana Potion: fills your mana all the way back to 100. */
@@ -83,6 +84,7 @@ public final class ArcaneWands {
         EntityAttributeModificationEvent.BUS.addListener(ArcaneWands::addAttributesToPlayers);
         TickEvent.PlayerTickEvent.Post.BUS.addListener(ArcaneWands::onPlayerTick);
         BuildCreativeModeTabContentsEvent.BUS.addListener(ArcaneWands::addCreative);
+        com.arcanewands.magic.AnvilSpells.register();
     }
 
     private static void addAttributesToPlayers(EntityAttributeModificationEvent event) {

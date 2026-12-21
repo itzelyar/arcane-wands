@@ -6,8 +6,8 @@
   "item.arcanewands.mana_shard": "Mana Shard",
   "tooltip.arcanewands.staff.cast": "Right-click: cast the selected spell",
   "tooltip.arcanewands.staff.switch": "Ctrl + mouse wheel: switch spell",
-  "tooltip.arcanewands.staff.scrolls": "Read Spell Scrolls to learn new spells",
-  "tooltip.arcanewands.scroll.teaches": "Teaches: %s",
+  "tooltip.arcanewands.staff.scrolls": "Add spells: put a Spell Scroll on it in an anvil",
+  "tooltip.arcanewands.scroll.teaches": "Adds %s to an Arcane Staff",
   "tooltip.arcanewands.scroll.cost": "Costs %s mana",
   "hud.arcanewands.known": "Spells: %s/%s",
   "spell.arcanewands.fireball": "Fireball",
@@ -30,6 +30,9 @@
   "spell.arcanewands.lightning": "Lightning",
   "spell.arcanewands.lightning.desc": "Lightning strikes where you look",
   "item.arcanewands.lightning_scroll": "Spell Scroll: Lightning",
-  "hud.arcanewands.need_scrolls": "You only know one spell! Read Spell Scrolls to learn more.",
-  "item.arcanewands.mana_potion": "Mana Potion"
+  "hud.arcanewands.need_scrolls": "This staff only has one spell! Add Spell Scrolls to it in an anvil.",
+  "item.arcanewands.mana_potion": "Mana Potion",
+  "tooltip.arcanewands.staff.spells": "Spells on this staff:",
+  "tooltip.arcanewands.scroll.how": "Anvil: Arcane Staff + this scroll",
+  "message.arcanewands.scroll_use_anvil": "Put this scroll on an Arcane Staff in an anvil to add the spell"
 }

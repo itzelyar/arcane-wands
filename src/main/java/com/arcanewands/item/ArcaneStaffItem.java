@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +23,7 @@ import java.util.function.Consumer;
 /**
  * The Arcane Staff. Right-click casts the selected spell.
  * Hold Ctrl and scroll the mouse wheel to switch spells (see client/SpellScroller).
+ * It has 300 durability: each cast uses 1. Spells are added with Spell Scrolls in an anvil.
  */
 public class ArcaneStaffItem extends Item {
     /** Short pause between any two casts, so the staff can't be spammed. */
@@ -49,6 +51,8 @@ public class ArcaneStaffItem extends Item {
                 Mana.spend(player, spell.manaCost());
                 SpellBook.markCast(player, spell, server.getGameTime());
                 player.getCooldowns().addCooldown(stack, Math.min(spell.cooldown(), GLOBAL_COOLDOWN));
+                // every spell wears the staff down a little (300 casts). Repair it with Amethyst Shards in an anvil.
+                stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
             }
         }
         return InteractionResult.SUCCESS;
@@ -68,6 +72,12 @@ public class ArcaneStaffItem extends Item {
                                 Consumer<Component> tooltip, TooltipFlag flag) {
         tooltip.accept(Component.translatable("tooltip.arcanewands.staff.cast").withStyle(s -> s.withColor(0xAAAAAA)));
         tooltip.accept(Component.translatable("tooltip.arcanewands.staff.switch").withStyle(s -> s.withColor(0x55FFFF)));
+        tooltip.accept(Component.translatable("tooltip.arcanewands.staff.spells").withStyle(s -> s.withColor(0xFFD27F)));
+        for (Spell spell : Spell.values()) {
+            if (SpellBook.has(stack, spell)) {
+                tooltip.accept(Component.literal("  ").append(spell.displayName()).withStyle(s -> s.withColor(spell.color())));
+            }
+        }
         tooltip.accept(Component.translatable("tooltip.arcanewands.staff.scrolls").withStyle(s -> s.withColor(0xAAAAAA)));
     }
 }
