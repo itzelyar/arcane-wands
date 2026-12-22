@@ -16,7 +16,7 @@ Stick  .      .
 ```
 
 ## Mana
-You have **100 mana**: the blue bar on the left side of the screen, under the spell bar. It refills by 2 every second. **Mana Shards** give 40 mana back instantly (right-click). A **Mana Potion** fills your mana all the way to 100. Craft it from a glass bottle, 2 Mana Shards and glowstone dust (any order), or find one in a Wizard Tower. Creative mode has unlimited mana.
+You have **100 mana**: the blue bar on the left side of the screen, under the spell bar. It refills by 2 every second. **Mana Shards** give 40 mana back instantly (right-click). Craft one from **1 Amethyst Shard + 1 Lapis Lazuli** (any order), or find them in Wizard Towers. A **Mana Potion** fills your mana all the way to 100. Craft it from a glass bottle, 2 Mana Shards and glowstone dust (any order), or find one in a Wizard Tower. Creative mode has unlimited mana.
 
 ## Spells
 A new staff only has **Fireball** (in Creative mode you have every spell, for testing). Spells are stored **on the staff**, not on you. To add one:
